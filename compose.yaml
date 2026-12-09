@@ -1,0 +1,11 @@
+services:
+  telemetry:
+    build: .
+    ports:
+      - "127.0.0.1:${APP_PORT:-8102}:8000"
+    environment:
+      TELEMETRY_DB: /state/telemetry.db
+    volumes:
+      - telemetry-state:/state
+volumes:
+  telemetry-state:

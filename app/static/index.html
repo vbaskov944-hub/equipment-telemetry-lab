@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equipment Telemetry Lab</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/chart.umd.js" defer></script>
+  <script src="/assets/theme.js" defer></script>
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+<header class="bar"><a class="brand" href="/">Equipment Telemetry Lab</a><nav aria-label="Page"><a href="#events-title">Events</a><a href="/docs">API</a><button type="button" id="theme">Theme</button></nav></header>
+<main>
+  <header class="intro"><h1>Equipment telemetry</h1><p>Inspect readings and threshold events across three fictional pieces of industrial equipment.</p></header>
+  <section class="panel" aria-labelledby="controls-title">
+    <h2 id="controls-title">Monitoring window</h2>
+    <div class="controls" id="controls">
+      <label class="field grow">Equipment<select id="device" disabled></select></label>
+      <label class="field">Time range<select id="range"><option value="1">Last hour</option><option value="6" selected>Last 6 hours</option><option value="24">Last 24 hours</option><option value="168">Last 7 days</option></select></label>
+      <button type="button" id="refresh">Refresh</button><button type="button" id="simulate" class="primary" disabled>Generate sample readings</button>
+    </div>
+    <p id="feedback" role="status">Loading equipment…</p>
+  </section>
+  <section id="results" hidden aria-labelledby="results-title">
+    <div class="section-head"><div><h2 id="results-title"></h2><p id="latest" class="sub"></p></div><span id="status" class="status"></span></div>
+    <div id="metrics" class="metrics" aria-label="Latest readings"></div>
+    <section class="panel" aria-labelledby="trend-title">
+      <div class="section-head"><div><h2 id="trend-title">Reading trend</h2><p id="trend-note" class="sub">Times shown in UTC. Hover over the chart to inspect a reading.</p></div><label class="field">Metric<select id="metric"><option value="temperature_c">Temperature</option><option value="voltage_v">Voltage</option><option value="power_w">Power draw</option></select></label></div>
+      <div class="chart"><canvas id="chart" role="img" aria-label="Trend for the selected metric"></canvas></div>
+    </section>
+    <section class="panel">
+      <h2 id="events-title">Anomaly history</h2><p id="events-count" class="sub"></p>
+      <div class="table-wrap" tabindex="0" aria-label="Threshold events table"><table>
+        <thead><tr><th>Time (UTC)</th><th>Threshold exceeded</th><th>Temperature</th><th>Voltage</th><th>Power</th></tr></thead><tbody id="events"></tbody>
+      </table></div>
+    </section>
+  </section>
+</main>
+</body></html>
