@@ -1,0 +1,36 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Run lint and tests
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m ruff check app tests
+          python -m ruff format --check app tests
+          python -m pytest -q
+      - name: Build and start Docker Compose
+        run: docker compose up --build --detach
+      - name: Check HTTP page and endpoints
+        run: |
+          curl --retry 10 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:8102/ -o /tmp/portfolio-page.html
+          curl -fsS http://127.0.0.1:8102/assets/app.js -o /dev/null
+          grep -q '<title>Equipment Telemetry Lab</title>' /tmp/portfolio-page.html
+          curl -fsS -H 'Content-Type: application/json' --data @data/sample-reading.json http://127.0.0.1:8102/api/readings |
+            python -c 'import json,sys;assert json.load(sys.stdin)["anomalies"] == ["temperature_c"]'
+          curl -fsS 'http://127.0.0.1:8102/api/readings?device_id=pump-01&hours=6' |
+            python -c 'import json,sys;r=json.load(sys.stdin);assert r["latest"] and r["points"]'
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data '{}' http://127.0.0.1:8102/api/readings)
+          test "$code" = 422
+      - name: Log and stop services
+        if: always()
+        run: |
+          docker compose logs
+          docker compose down --timeout 2
